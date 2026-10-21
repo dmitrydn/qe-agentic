@@ -6,14 +6,51 @@
  * the app-agnostic workflow/ core.
  */
 
-export function getByJsonPath(root, path) {
+/**
+ * Tokenize a JSONPath into key / index / filter segments. Supports:
+ *   .field / [n] / [-n] (negative = from end) / ['key'] / [?(@.field OP value)]
+ * enough of the grammar for the oracle assertions the generator emits.
+ */
+function tokenizeJsonPath(path) {
   const cleaned = path.replace(/^\$\.?/, "");
-  if (cleaned === "") return root;
-  const tokens = cleaned.match(/[^.[\]]+/g) ?? [];
+  const re = /\[\?\(([^)]*)\)\]|\[(-?\d+)\]|\['([^']*)'\]|\["([^"]*)"\]|([^.[\]]+)/g;
+  const tokens = [];
+  let m;
+  while ((m = re.exec(cleaned)) !== null) {
+    if (m[1] !== undefined) tokens.push({ type: "filter", expr: m[1] });
+    else if (m[2] !== undefined) tokens.push({ type: "index", value: Number(m[2]) });
+    else tokens.push({ type: "key", value: m[3] ?? m[4] ?? m[5] });
+  }
+  return tokens;
+}
+
+function evalFilter(item, expr) {
+  // expr like "@.requestStatus != 'pending'" or "@.amount == 1500"
+  const m = expr.match(/^@\.([\w.[\]]+)\s*(==|!=|>=|<=|>|<)\s*(.+)$/);
+  if (!m) return false;
+  const [, field, op, rawVal] = m;
+  const left = getByJsonPath(item, field);
+  let right = rawVal.trim();
+  if (/^'.*'$/.test(right) || /^".*"$/.test(right)) right = right.slice(1, -1);
+  else if (/^-?\d+(\.\d+)?$/.test(right)) right = Number(right);
+  switch (op) {
+    case "==": return left == right; // eslint-disable-line eqeqeq -- cross-type by design
+    case "!=": return left != right; // eslint-disable-line eqeqeq
+    case ">=": return left >= right;
+    case "<=": return left <= right;
+    case ">": return left > right;
+    case "<": return left < right;
+    default: return false;
+  }
+}
+
+export function getByJsonPath(root, path) {
   let cur = root;
-  for (const token of tokens) {
+  for (const tok of tokenizeJsonPath(path)) {
     if (cur == null) return undefined;
-    cur = cur[/^\d+$/.test(token) ? Number(token) : token];
+    if (tok.type === "key") cur = cur[tok.value];
+    else if (tok.type === "index") cur = Array.isArray(cur) ? cur[tok.value < 0 ? cur.length + tok.value : tok.value] : undefined;
+    else if (tok.type === "filter") cur = Array.isArray(cur) ? cur.filter((it) => evalFilter(it, tok.expr)) : undefined;
   }
   return cur;
 }
@@ -39,7 +76,24 @@ function normalizeNullish(v) {
   return v === undefined ? null : v;
 }
 
-function checkJsonPathAssertion(body, assertion, failures, captures) {
+// Structural equality so an oracle asserting eq [] / eq {...} (e.g. a filter
+// "no counter-example exists" check) compares by value, not reference. Reduces
+// to strict === for primitives, so every existing comparison is unchanged.
+function deepEqual(a, b) {
+  if (a === b) return true;
+  if (a == null || b == null) return a === b;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((x, i) => deepEqual(x, b[i]));
+  }
+  if (typeof a === "object" && typeof b === "object") {
+    const ka = Object.keys(a);
+    const kb = Object.keys(b);
+    return ka.length === kb.length && ka.every((k) => deepEqual(a[k], b[k]));
+  }
+  return false;
+}
+
+export function checkJsonPathAssertion(body, assertion, failures, captures) {
   const { path, op } = assertion;
   const value = typeof assertion.value === "string" ? resolveTemplate(assertion.value, captures) : assertion.value;
   const actual = getByJsonPath(body, path);
@@ -48,11 +102,11 @@ function checkJsonPathAssertion(body, assertion, failures, captures) {
       if (actual === undefined) failures.push(`jsonPath ${path}: expected to exist, was undefined`);
       break;
     case "eq":
-      if (normalizeNullish(actual) !== normalizeNullish(value))
+      if (!deepEqual(normalizeNullish(actual), normalizeNullish(value)))
         failures.push(`jsonPath ${path}: expected === ${JSON.stringify(value)}, got ${JSON.stringify(actual)}`);
       break;
     case "neq":
-      if (normalizeNullish(actual) === normalizeNullish(value))
+      if (deepEqual(normalizeNullish(actual), normalizeNullish(value)))
         failures.push(`jsonPath ${path}: expected !== ${JSON.stringify(value)}, got ${JSON.stringify(actual)}`);
       break;
     case "gte":
@@ -61,9 +115,16 @@ function checkJsonPathAssertion(body, assertion, failures, captures) {
     case "lte":
       if (!(actual <= value)) failures.push(`jsonPath ${path}: expected <= ${value}, got ${JSON.stringify(actual)}`);
       break;
-    case "isType":
-      if (typeName(actual) !== value) failures.push(`jsonPath ${path}: expected type ${value}, got ${typeName(actual)}`);
+    case "isType": {
+      // JSON has one numeric type; treat "integer" as number+Number.isInteger
+      // so an oracle asserting an integer field isn't failed by JS calling
+      // every number "number".
+      const ok = value === "integer"
+        ? typeof actual === "number" && Number.isInteger(actual)
+        : typeName(actual) === value;
+      if (!ok) failures.push(`jsonPath ${path}: expected type ${value}, got ${typeName(actual)}`);
       break;
+    }
     default:
       failures.push(`jsonPath ${path}: unknown op "${op}"`);
   }
@@ -97,8 +158,14 @@ export function resolveTemplate(value, captures) {
 }
 
 export function buildPath(pathTemplate, pathParams, captures) {
+  // First resolve any {{capture}} references embedded in the path itself
+  // (the generator sometimes emits the requirement's Hurl-style {{var}} straight
+  // into the pathTemplate). resolveTemplate handles {{name}} and {{name +/- n}}
+  // from captures — the same map used for bodies/queries/headers — so an
+  // authenticated-identity fixture like {{user_id}} resolves here too.
+  const resolvedTemplate = resolveTemplate(pathTemplate, captures);
   const resolvedParams = resolveTemplate(pathParams ?? {}, captures);
-  return pathTemplate.replace(/\{(\w+)\}/g, (_, name) => {
+  return resolvedTemplate.replace(/\{(\w+)\}/g, (_, name) => {
     if (!(name in resolvedParams)) throw new Error(`Missing pathParam "${name}" for template "${pathTemplate}"`);
     return encodeURIComponent(resolvedParams[name]);
   });
@@ -118,8 +185,12 @@ export function buildQueryString(query, captures) {
  * @param {{ baseUrl: string, authContext: { headers?: object } }} ctx
  * @returns {Promise<import('../../workflow/adapter/contract.js').RunResult>}
  */
-export async function executeTestCase(testCase, { baseUrl, authContext }) {
-  const captures = {};
+export async function executeTestCase(testCase, { baseUrl, authContext, initialCaptures }) {
+  // Ambient fixtures (authenticated user id, a second user, a non-existent id,
+  // etc.) are seeded here so tests that reference them via {{var}} resolve —
+  // the same role auth headers play, but for identity/context values. Empty by
+  // default, so nothing changes for callers that don't pass them.
+  const captures = { ...(initialCaptures ?? {}) };
   const requestResults = [];
   const logLines = [];
   let overallPass = true;

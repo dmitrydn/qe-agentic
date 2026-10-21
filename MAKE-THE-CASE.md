@@ -197,7 +197,8 @@ correctly caught** — the API 500-crashes when a password is omitted, it runs a
 GraphQL *createBankAccount* mutation with **no authentication**, it accepts empty
 account numbers and invalid emails without validation, it crashes on a contacts
 lookup. Only ~3 were true false positives (over-strict "exactly one error"
-assertions), and ~1 a data-setup gap. **The true false-positive rate is ≈ 2–3%,
+assertions), and ~1 a test-precondition gap (asserting on an empty collection — a
+data-setup gap on our side). **The true false-positive rate is ≈ 2–3%,
 not 12%.** The headline "accuracy problem" was, in large part, the agentic QE
 system *doing exactly its job* against a demo backend with weak validation.
 

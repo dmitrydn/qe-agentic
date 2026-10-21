@@ -16,6 +16,8 @@ import { createFaultInjector } from "./fault-injector.js";
 import { buildAutoApiHintsBySpecId } from "./extract-api-hints.js";
 import { buildGraphSideEffectsBySpecId } from "./graph-api-hints.js";
 import { partitionByGrounding } from "./grounding.js";
+import { resolveApiHints, stripAllFromEnv } from "./api-hints-policy.js";
+import { buildAmbientFixtures } from "./ambient-fixtures.js";
 import { parseUnifiedRequirementsMarkdown, toRequirement } from "../../workflow/requirements-md.js";
 
 const __dirname_ = dirname(fileURLToPath(import.meta.url));
@@ -118,15 +120,12 @@ async function waitForApiReady(apiBaseUrl, timeoutMs = 90_000) {
  * Stage 6b for the list of requirements that land here).
  */
 function apiHintsFor(record) {
-  const curated = CURATED_API_HINTS[record.id];
-  if (curated) return curated;
-  const auto = record.source.specId ? AUTO_API_HINTS.get(record.source.specId) : undefined;
-  if (!auto) return undefined;
-  if (GRAPH_SIDE_EFFECTS) {
-    const fx = GRAPH_SIDE_EFFECTS.get(`${auto.method} ${auto.path}`);
-    if (fx) return [{ ...auto, notes: auto.notes ? `${auto.notes} ${fx}` : fx }];
-  }
-  return [auto];
+  return resolveApiHints(record, {
+    curatedMap: CURATED_API_HINTS,
+    autoMap: AUTO_API_HINTS,
+    graphSideEffects: GRAPH_SIDE_EFFECTS,
+    stripAll: stripAllFromEnv(),
+  });
 }
 
 /** Mirrors workflow/index.js's own `--out <dir>` parsing (default "reports") — duplicated here, adapter-local, because requirementsSource() takes no arguments and so has no other way to learn where this run writes its reports. */
@@ -161,9 +160,17 @@ function writeGroundingClarifications(ungrounded) {
 async function loadRequirements() {
   const markdown = readFileSync(UNIFIED_REQUIREMENTS_PATH, "utf8");
   const records = parseUnifiedRequirementsMarkdown(markdown);
-  const requirements = records
+  const built = records
     .filter((r) => r.app === config.id)
     .map((r) => toRequirement(r, apiHintsFor(r)));
+
+  // Stage 10 (AQE_STRIP_APIHINTS): apiHintsFor already returns none, but core's
+  // toRequirement backfills a bare method+path hint via inferApiHints. Drop the
+  // whole apiHints field here (adapter-local, no core change) so each dose's
+  // oracle is ONLY what its requirement carries. Applies to both return paths.
+  const requirements = stripAllFromEnv()
+    ? built.map(({ apiHints, ...rest }) => rest)
+    : built;
 
   if (!process.env.AQE_GROUNDING) return requirements;
 
@@ -183,6 +190,25 @@ async function resolveActorCredentials(actor) {
   if (actor === "primaryUser") return { username: results[0].username };
   if (actor === "secondaryUser") return { username: results[1].username };
   throw new Error(`Unknown actor "${actor}" — expected "anonymous" | "primaryUser" | "secondaryUser"`);
+}
+
+/**
+ * Resolve ambient identity fixtures (user_id, other_user_id, unknown_id, …)
+ * from seeded data so requirements referencing them via {{var}} execute.
+ * Best-effort: any lookup that fails yields a partial set rather than throwing.
+ */
+async function resolveAmbientFixtures(actor) {
+  let users = [];
+  let bankAccounts = [];
+  try {
+    const usersRes = await fetch(`${config.baseUrls.api}/testData/users`);
+    if (usersRes.ok) users = (await usersRes.json()).results ?? [];
+    const baRes = await fetch(`${config.baseUrls.api}/testData/bankaccounts`);
+    if (baRes.ok) bankAccounts = (await baRes.json()).results ?? [];
+  } catch {
+    /* partial fixtures are fine */
+  }
+  return buildAmbientFixtures({ actor, users, bankAccounts });
 }
 
 export const cypressRwaWorkflowAdapter = {
@@ -211,7 +237,8 @@ export const cypressRwaWorkflowAdapter = {
 
   async testRunner(testCase) {
     const authContext = await this.auth(testCase.actor);
-    return executeTestCase(testCase, { baseUrl: config.baseUrls.api, authContext });
+    const initialCaptures = await resolveAmbientFixtures(testCase.actor);
+    return executeTestCase(testCase, { baseUrl: config.baseUrls.api, authContext, initialCaptures });
   },
 
   faultInjector(defectId) {
