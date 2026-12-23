@@ -1,5 +1,7 @@
 # Verification
 
+> **Correction, 23 December 2026:** the 100% triage accuracy is withdrawn, and the 90% catch rate is restated. The text below is unchanged. See [CORRECTIONS.md](../CORRECTIONS.md).
+
 What was checked, exactly how, and what's left unverified. All commands
 below were actually run on this build machine (macOS, Apple Silicon, no
 preinstalled container runtime) during construction of this sandbox.

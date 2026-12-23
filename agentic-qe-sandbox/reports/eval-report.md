@@ -1,5 +1,7 @@
 # Stage 6 Seeded-Defect Eval Report
 
+> **Correction, 23 December 2026:** the 90% catch rate is restated. The text below is unchanged. See [CORRECTIONS.md](../../CORRECTIONS.md).
+
 Catch rate (real defects only, negative controls excluded from this denominator): 90% (9/10)
 Negative controls correctly NOT caught: 2/2
 Baseline-eligible (clean-app PASS) test cases: CYPRESS-RWA-BANK-ACCOUNTS-001-TC-001, CYPRESS-RWA-BANK-ACCOUNTS-001-TC-002, CYPRESS-RWA-TRANSACTIONS-001-TC1, CYPRESS-RWA-TRANSACTIONS-001-TC2, CYPRESS-RWA-TRANSACTIONS-007-auth-001, CYPRESS-RWA-TRANSACTIONS-007-positive-001, CYPRESS-RWA-USERS-001-TC-001, CYPRESS-RWA-USERS-001-TC-002

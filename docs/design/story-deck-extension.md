@@ -1,5 +1,7 @@
 # Story deck — extension: "The Journey & the Proven Value"
 
+> **Correction, 23 December 2026:** the "true false-positive rate of 2–3%" is withdrawn. The text below is unchanged. See [CORRECTIONS.md](../../CORRECTIONS.md).
+
 Slide-by-slide content to **extend `Make-the-Case-Stage7.pptx`** with the Stage 8–9 journey
 (Graphify hypothesis → requirements fidelity → the reframe) and the proven value. Each slide gives a
 title, the on-slide content (kept sparse), a speaker note, and a visual hint. Designed to slot in

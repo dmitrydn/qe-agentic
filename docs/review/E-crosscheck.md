@@ -1,6 +1,6 @@
 # E — Adversarial cross-check of reviewers A–D
 
-Static only. I read the files and ran read-only Python over committed reports and generated tests. I fetched two external pages (Anthropic model-deprecations, arXiv 2604.25862). Paths are relative to `/home/claude/review/agentic-qe-sandbox/` unless they start with `../`.
+Static only. I read the files and ran read-only Python over committed reports and generated tests. I fetched two external pages (Anthropic model-deprecations, arXiv 2604.25862). Paths are relative to `review/agentic-qe-sandbox/` unless they start with `../`.
 
 ## 1. Claim verification
 

@@ -1,5 +1,7 @@
 # Testability battery report
 
+> **Correction, 23 December 2026:** the 100% (16/16) testability result is withdrawn. The text below is unchanged. See [CORRECTIONS.md](../../CORRECTIONS.md).
+
 Accuracy: 100% (16/16 cases)
 
 ## Confusion matrix

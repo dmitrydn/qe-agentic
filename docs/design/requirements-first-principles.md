@@ -1,5 +1,7 @@
 # First-Principles Analysis: the Requirements / Oracle Problem in Agentic QE
 
+> **Correction, 23 December 2026:** the "true false-positive rate of 2–3%" is withdrawn. The text below is unchanged. See [CORRECTIONS.md](../../CORRECTIONS.md).
+
 _Companion to `graphify-decision-memo.md`. Written 2026-06-30, after the graph-L1 A/B returned a
 no-go and pointed the whole investigation back at requirements quality. The point of this document is
 to stop optimizing the wrong layer and rebuild the approach from undeniable truths._

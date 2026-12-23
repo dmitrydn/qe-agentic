@@ -11,11 +11,6 @@
   demo" link currently points to demo/run-demo.js — swap it to your hosted demo
   GIF/MP4 once recorded (search this file for run-demo.js).
 -->
-<!-- Cloudflare Web Analytics — privacy-friendly, no cookies. Replace the token
-     below with the one from Cloudflare → Web Analytics → Add a site (dmitrydn.github.io). -->
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js"
-        data-cf-beacon='{"token": "REPLACE_WITH_YOUR_CLOUDFLARE_TOKEN"}'></script>
-<!-- End Cloudflare Web Analytics -->
 <style>
   :root{
     --page:#f7f6f3; --card:#ffffff; --tile:#f0eee9;
@@ -86,15 +81,17 @@
   .caveat{font-size:13px;color:var(--muted);margin-top:12px}
   footer{padding:40px 0 72px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
   .tag{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--sub);background:var(--tile);border-radius:20px;padding:3px 11px;margin:0 6px 6px 0}
+.notice{background:#fff4e5;color:#4a2c00;border:1px solid #f0b35a;border-left:6px solid #d97706;border-radius:8px;padding:14px 18px;margin:0 0 22px;font-size:15px;line-height:1.5}.notice a,a.fix{color:#9a3412;font-weight:600}a.fix{font-size:12px;white-space:nowrap;text-decoration:underline}
 </style>
 </head>
 <body>
 <div class="wrap">
 
+  <div class="notice" role="note"><strong>Correction, 23 December 2026.</strong> After a review, the "2–3% true false-positive rate", the "100% triage accuracy" and "nobody wrote that assertion" are withdrawn, and the 90% catch rate is restated: 9 of 10, one run, 95% range 60–98%. They are marked below. The rest of the page is as published in July, apart from the headline. <a href="https://github.com/dmitrydn/qe-agentic/blob/main/CORRECTIONS.md">Read what changed and why</a>.</div>
   <header>
     <p class="eyebrow">Personal R&amp;D · Agentic Quality Engineering</p>
-    <h1>An agent that writes, runs, and triages its own API tests — and holds up under audit.</h1>
-    <p class="lede">Point it at a plain-English requirement. It writes an executable API test, runs it three times against a real app, and — on failure — a second agent triages the result blind. Only real bugs get reported, each with a five-step repro. Every number below is a measurement against a known-answer key, not a claim.</p>
+    <h1>An agent that writes, runs, and triages its own API tests — and what a review found.</h1>
+    <p class="lede">Point it at a plain-English requirement. It writes an executable API test, runs it three times against a real app, and — on failure — a second agent triages the result blind. Only real bugs get reported, each with a five-step repro. The numbers are from June 2026. Some were withdrawn after a review and are marked below.</p>
     <div class="links">
       <a href="https://github.com/dmitrydn/qe-agentic">Code &amp; harness →</a>
       <a href="https://github.com/dmitrydn/qe-agentic/blob/main/agentic-qe-sandbox/demo/run-demo.js">60-sec live demo →</a>
@@ -117,7 +114,7 @@
 
   <section>
     <h2><span class="n">02</span>Watch it work</h2>
-    <p class="say">One requirement — <code>CYPRESS-RWA-TRANSACTIONS-007</code>, "creates a new payment" — start to finish. From prose alone the agent wrote a test that re-fetches both balances and asserts the money moved, in cents. Nobody wrote that assertion.</p>
+    <p class="say">One requirement — <code>CYPRESS-RWA-TRANSACTIONS-007</code>, "creates a new payment" — start to finish. From prose alone the agent wrote a test that re-fetches both balances and asserts the money moved, in cents. Nobody wrote that assertion. <a class="fix" href="https://github.com/dmitrydn/qe-agentic/blob/main/CORRECTIONS.md">withdrawn</a></p>
     <div class="diff">Run 3× against the clean app        <span class="add">pass, pass, pass</span>
 Break the backend on purpose:
   <span class="del">- amount: transactionDetails.amount * 100,</span>
@@ -137,9 +134,9 @@ Revert the one line                  <span class="add">pass, pass, pass</span></
         <p class="caveat" style="margin-top:0">With field-level API hints. "How good is the loop when it isn't guessing."</p>
         <table>
           <tr><td>False-positive rate</td><td class="v">0%</td></tr>
-          <tr><td>Defect catch rate</td><td class="v">90% (9/10)</td></tr>
+          <tr><td>Defect catch rate</td><td class="v">90% (9/10) <a class="fix" href="https://github.com/dmitrydn/qe-agentic/blob/main/CORRECTIONS.md">restated</a></td></tr>
           <tr><td>Negative controls correctly ignored</td><td class="v">2 / 2</td></tr>
-          <tr><td>Triage accuracy</td><td class="v">100% (12/12)</td></tr>
+          <tr><td>Triage accuracy</td><td class="v">100% (12/12) <a class="fix" href="https://github.com/dmitrydn/qe-agentic/blob/main/CORRECTIONS.md">withdrawn</a></td></tr>
           <tr><td>Orphan tests</td><td class="v">0</td></tr>
         </table>
       </div>
@@ -164,7 +161,7 @@ Revert the one line                  <span class="add">pass, pass, pass</span></
     <div class="xform">
       <div class="tile bad"><div class="lab">Reported false-positive rate</div><div class="big">18.2%</div><div class="sub">24 of 132 tests failed on the clean app</div></div>
       <div class="arrow">→</div>
-      <div class="tile good"><div class="lab">True false-positive rate</div><div class="big">≈2–3%</div><div class="sub">after adjudicating every failure</div></div>
+      <div class="tile good"><div class="lab">True false-positive rate</div><div class="big">≈2–3%</div><div class="sub">after adjudicating every failure<br> <a class="fix" href="https://github.com/dmitrydn/qe-agentic/blob/main/CORRECTIONS.md">withdrawn</a></div></div>
     </div>
     <p class="say">A deterministic grounding gate first cut it <b>15.4% → 12.2%</b> (tests asserting against routes that don't exist). Then the 15 residual failures were read one by one:</p>
     <div class="bars">
@@ -173,7 +170,7 @@ Revert the one line                  <span class="add">pass, pass, pass</span></
       <div class="bar"><div class="num">~1</div><div class="track"><div class="fill m" style="width:7%"></div></div><div class="side">data-setup gap</div></div>
     </div>
     <div class="buglist">
-      <b>Real defects caught in the banking app — reclassified out of "false positive":</b>
+      <b>Real defects caught in the banking app — reclassified out of "false positive": <a class="fix" href="https://github.com/dmitrydn/qe-agentic/blob/main/CORRECTIONS.md">not independently confirmed</a></b>
       <ul>
         <li>API <b>500-crashes</b> when a password is omitted (should be a clean 4xx)</li>
         <li>GraphQL <b>createBankAccount</b> mutation runs with <b>no authentication</b></li>
@@ -202,7 +199,7 @@ Revert the one line                  <span class="add">pass, pass, pass</span></
     <div class="grid2">
       <div>
         <p style="font-weight:600;margin:0 0 6px;color:var(--success)">Proven, live</p>
-        <p class="say" style="margin:0">Prose → runnable, meaningful API tests without seeing test code. Real bugs told apart from bad tests and noise (100% on a 12-case battery). Flake-guard and negative controls exercised live, not just unit-tested.</p>
+        <p class="say" style="margin:0">Prose → runnable, meaningful API tests without seeing test code. Real bugs told apart from bad tests and noise (100% on a 12-case battery; <a class="fix" href="https://github.com/dmitrydn/qe-agentic/blob/main/CORRECTIONS.md">withdrawn</a>). Flake-guard and negative controls exercised live, not just unit-tested.</p>
       </div>
       <div>
         <p style="font-weight:600;margin:0 0 6px;color:var(--muted)">Out of scope</p>

@@ -16,7 +16,8 @@ Triage (agent) → Report (engine)**.
 
 ## Prerequisites
 
-- **Node.js** ≥ 18.18 (global `fetch`). No `npm install` needed for the core; `node --test` runs the unit tests.
+- **Node.js** ≥ 18.18 (global `fetch`). Run `npm ci` in `agentic-qe-sandbox/` once; `npm test` runs the unit tests.
+- **The demo app's source** in `sandbox-eval/cypress-realworld-app`: `git clone --depth 1 https://github.com/cypress-io/cypress-realworld-app.git sandbox-eval/cypress-realworld-app` from the repository root.
 - **A container runtime** (Colima or Docker Desktop) — required only for flows that boot the app under test.
 - **An OpenRouter account + key** — required only for flows that call the model.
 

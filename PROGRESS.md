@@ -1,5 +1,7 @@
 # Agentic QE — Progress Tracker
 
+> **Correction, 23 December 2026:** the "true false-positive rate of 2–3%" and the 100% triage accuracy are withdrawn, and the 90% catch rate is restated. The text below is unchanged. See [CORRECTIONS.md](CORRECTIONS.md).
+
 _Last updated: 2026-06-30_
 
 ## North-star goal

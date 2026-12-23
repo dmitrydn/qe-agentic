@@ -17,7 +17,7 @@ The loop, per requirement: **Select → Generate (agent) → Run ×N (engine) �
 
 ## Prerequisites
 
-- **Node.js ≥ 18.18** (global `fetch`). The core is dependency‑free ESM — no `npm install`.
+- **Node.js ≥ 18.18** (global `fetch`). Run `npm ci` once before the tests. Some tests also read the demo app's source: see "Try it" in the [main README](../README.md#try-it).
 - **A container runtime** (Colima or Docker Desktop) — only for flows that boot the app under test.
 - **An OpenRouter API key** — only for flows that call the model.
 
@@ -27,6 +27,7 @@ The loop, per requirement: **Select → Generate (agent) → Run ×N (engine) �
 cd agentic-qe-sandbox
 echo "OPENROUTER_API_KEY=sk-or-..." > .env     # git-ignored
 
+npm ci                                          # once
 npm test                                        # boundary check + unit tests (free, offline)
 ./verify.sh                                     # full acceptance gate (Docker + LLM)
 set -a; source .env; set +a                     # load key for the entry points below

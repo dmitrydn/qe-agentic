@@ -1,5 +1,7 @@
 # Testability gate — design spec
 
+> **Correction, 23 December 2026:** the 100% (16/16) testability result is withdrawn. The text below is unchanged. See [CORRECTIONS.md](../../CORRECTIONS.md).
+
 _Implementation-ready. Build target: Claude Code. Moves slide 9's "not yet — by
 design: testability input gate (T1·T2)" to built._
 

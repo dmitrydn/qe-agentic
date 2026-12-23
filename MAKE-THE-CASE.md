@@ -1,5 +1,7 @@
 # Make the case: an agent that writes and runs its own tests
 
+> **Correction, 23 December 2026:** the "true false-positive rate of 2–3%", the 100% triage accuracy and "nobody told it to check balances" are withdrawn, and the 90% catch rate is restated. The text below is unchanged. See [CORRECTIONS.md](CORRECTIONS.md).
+
 **Stage 7 deliverable.** This is the demo-and-evidence package the rest of the
 build (Stages 1-6b) was constructed to support. It answers one question for a
 reader who hasn't seen the rest of this repo: *can an AI agent be trusted to

@@ -1,6 +1,6 @@
 # A — Assumption Ledger and First-Principles Audit: Agentic QE Architecture (deck v2, June 2026)
 
-Static review only. Nothing was executed except a local Python script to compute confidence intervals. Paths are relative to `/home/claude/review/`. Quotes are verbatim, 15 words or fewer.
+Static review only. Nothing was executed except a local Python script to compute confidence intervals. Paths are relative to `review/`. Quotes are verbatim, 15 words or fewer.
 
 **Verdict in one paragraph.** The deck's architecture rationale (slides 2–5) is mostly sound, conventional QE thinking. The empirical half (slides 7–11) does not survive its own evidence. The project's own records already falsify or weaken the four headline numbers (90% catch, 0% vs 18% FP as "Proof of T2", 100% triage, 16/16 testability). Every one of them was produced on builder-authored, post-hoc-adjusted, small-n instruments. Two were produced on instruments whose ground truth was edited after seeing the model's output. The single pre-registered, controlled test of an "input quality → output quality" lever (Stage 10, July 2026) returned **NEGATIVE** on false positives, and the deck never mentions it. Its "DONE" claims contradict the project's own definition of done, which `./verify.sh` fails.
 

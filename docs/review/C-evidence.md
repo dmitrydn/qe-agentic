@@ -1,6 +1,6 @@
 # C — Evidence Audit of Headline Metrics (static review)
 
-Scope: static reading of the deck text, project docs and committed artifacts under `/home/claude/review`. Nothing was executed against the sandbox, Docker or an LLM. All recomputation is Python over committed report and scorecard files. Paths below are relative to `/home/claude/review/agentic-qe-sandbox/` unless they start with `../`. File times are mtimes in the tarball, in local time (UTC+3). The JSON `generatedAt` values are UTC.
+Scope: static reading of the deck text, project docs and committed artifacts under `review`. Nothing was executed against the sandbox, Docker or an LLM. All recomputation is Python over committed report and scorecard files. Paths below are relative to `review/agentic-qe-sandbox/` unless they start with `../`. File times are mtimes in the tarball, in local time (UTC+3). The JSON `generatedAt` values are UTC.
 
 ## 0. Summary verdict table
 

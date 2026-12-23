@@ -1,0 +1,9 @@
+# App under test: separate clones
+sandbox-eval/
+
+node_modules/
+.env
+.claude/
+.DS_Store
+*.tmp
+__pycache__/
